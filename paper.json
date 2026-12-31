@@ -3,7 +3,9 @@
   "status": "preprint",
   "date": "2026-12-31",
   "version": "1.0.0",
-  "authors": ["Yuanhongde Wang"],
+  "authors": [
+    "Yuanhongde Wang"
+  ],
   "pdf": "paper/main.pdf",
   "tex": "paper/main.tex",
   "license": "LicenseRef-AllRightsReserved-NoClaude",
@@ -18,5 +20,7 @@
       "url": "https://arxiv.org/pdf/2404.02142v2#page=36"
     }
   ],
-  "scope": "Given strict one-to-one school choice lists and a feasible matching, decide priority neutrality and return a priority-correcting assignment on failure in O(N²) time and space for N total participants. Partial lists and unequal sides are allowed. A matching quadratic probe lower bound holds on explicit ranking arrays."
+  "scope": "Given strict one-to-one school choice lists and a feasible matching, decide priority neutrality and return a priority-correcting assignment on failure in O(N²) time and space for N total participants. Partial lists and unequal sides are allowed. A matching quadratic probe lower bound holds on explicit ranking arrays.",
+  "doi": "10.5281/zenodo.25833990",
+  "zenodoDoi": "10.5281/zenodo.25833990"
 }

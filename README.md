@@ -1,5 +1,7 @@
 # Recognizing priority-neutral matchings in quadratic time
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25833990)
+
 **Yuanhongde Wang · Research preprint · December 2026 · v1.0.0**
 
 [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Proof scope](STATUS.md) · [Lean axioms](lean/axioms.log) · [Test results](verification/verify.log)
