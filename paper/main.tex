@@ -1,0 +1,607 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\vio}{\operatorname{vio}}
+\newcommand{\nil}{\varnothing}
+\newcommand{\scc}{\mathcal C}
+\newcommand{\hit}{\tau}
+\newcommand{\suc}{\succeq}
+\newcommand{\capp}{\mathcal D}
+\newcommand{\term}{t}
+\title{Recognizing priority-neutral matchings in quadratic time}
+\author{Yuanhongde Wang}
+\date{Research preprint --- December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A matching fails priority neutrality if it is possible to improve
+some applicant whose priority is violated without violating the
+priority of any applicant made worse off. We give a quadratic-time
+test for a proposed matching in the strict one-to-one school choice
+model. It returns a correcting matching on every negative instance.
+The key is to end a sequence of rotations at the proposal itself.
+For each school we record when applicants reach it or pass it, and
+when its priority threshold falls. One strong-component computation
+suffices. We prove the converse by constructing an exchange at a cut
+of the sequence, where applicants who may lose are still protected.
+The running time includes all preprocessing. A quadratic query lower
+bound holds even for complete balanced markets.
+\end{abstract}
+
+\section{The question}
+Reny~\cite{reny} introduced priority neutrality in school choice.
+Thomas~\cite{thomas} studies the lattice of these matchings. The
+discussion following that paper's movement-graph construction asks
+for a tight recognition algorithm (full version, p.~34, footnote~24).
+Given lists and \emph{one proposed matching}, can we decide membership
+in essentially the time required to read a dense market?
+
+Write $A$ for the applicants and $H$ for the schools. Every seat has
+unit capacity. Each $d\in A$ strictly orders $H\cup\{\nil\}$, where
+$\nil$ denotes being unmatched; each $h\in H$ strictly ranks all
+applicants above an empty seat. Write $\succ_d$ for preference and
+$\succ_h$ for priority. A matching $\mu$ assigns each applicant a
+school or $\nil$, with no repeated real seat. Write $\mu(h)$ for the
+holder of $h$, or $\nil$ if vacant. Put
+\[
+ \vio(\mu)=\{d:\ \exists h\in H,\quad h\succ_d\mu(d)
+                           \ \text{and}\ d\succ_h\mu(h)\}.
+\]
+Following Definition~2.4 of~\cite{thomas}, a \emph{correction} of
+$\mu$ is a matching $\nu$ such that
+\begin{equation}\label{conditions}
+\begin{split}
+ &\text{some }d\in\vio(\mu)\text{ has }\nu(d)\succ_d\mu(d),\\
+ &\text{every }j\in\vio(\nu)\text{ has }\nu(j)\suc_j\mu(j).
+\end{split}
+\end{equation}
+Priority neutrality means that there is no correction. The first
+line does not prescribe which better school $d$ must get. The second
+line protects all losers at \emph{every} school they prefer. It
+does not require $\nu$ to be stable. Throughout, an applicant below
+the outside option can instead be left unmatched as specified in
+Section~\ref{partial}.
+
+\begin{theorem}\label{main}
+For $N=|A|+|H|$, priority neutrality is decidable in $O(N^2)$ time
+and space, including the construction of a correction whenever one
+exists. Lists may be partial and the sides need not have the same
+size. On explicit ranking arrays, worst-case decision requires
+$\Omega(N^2)$ probes, even for balanced markets with complete lists
+and a fixed proposal.
+\end{theorem}
+
+We use a word RAM with $O(\log(N+2))$-bit indices and ranks, one
+entry per word. The upper bound in bits of storage is therefore
+$O(N^2\log(N+2))$. It is a worst-case bound in the total number
+of participants, not a claim of linear time on sparse lists.
+
+\paragraph{Relation to earlier work.}
+The stable-matching tools behind the algorithm are deferred acceptance
+\cite{gs} and rotations \cite{gi,ct}. Faenza and Zhang~\cite{fz}
+give fast algorithms for legal assignments and efficiency-adjusted
+deferred acceptance. Selecting a distinguished outcome is different
+from testing a supplied one. Thomas~\cite{thomas} uses rotation and
+terminal vertices to describe a whole family of matchings; the same
+paper already suggests compressing movement edges through schools.
+We use the idea of marked cycles, but construct a different graph
+for each proposal. Its terminals are the \emph{proposed} pairs. An
+applicant reaching a seat exactly counts as hitting it, and a
+terminal has a link back to its last rotation. We neither construct
+the legal lattice nor assume a characterization of its cuts.
+
+\section{Vacancies and partial lists}\label{partial}
+We reduce the problem to testing a bijection between two equally
+large sets with complete rankings. First, requiring all assignments
+in a correction to be acceptable does not change the answer. Indeed,
+start with any correction and unassign everyone below $\nil$.
+Among the remaining losers, nobody is blocked at a school that
+is still occupied: assignments have only improved and the holders
+of those seats have not changed. While a vacant school is wanted
+by any current loser, give it to its highest-priority such claimant,
+vacating the claimant's old seat if necessary. After each move, no
+loser is blocked at a filled school. In particular, any loser still
+wanting the seat just filled wanted it before the move and has lower
+priority. Each move strictly improves a rank, and no one gets worse.
+This proves the assertion, including preservation of the first
+line of~\eqref{conditions}. It covers the convention of only ranking
+acceptable schools: place the omitted schools below $\nil$ in any
+fixed strict order and use acceptable proposals.
+
+\begin{lemma}\label{completion}
+There is an equivalent complete instance with $N$ participants
+on each side and a proposed bijection. A correcting bijection can
+be converted into an acceptable correction of the original proposal.
+\end{lemma}
+\begin{proof}
+Add a private seat $p_d$ for each $d$, placed exactly at $d$'s
+outside option; all other private seats go last on $d$'s list.
+Represent an unmatched $d$ by $p_d$. For each real school $h$ add
+a dummy $y_h$. In the proposed bijection $\bar\mu$, put $y_h$ at
+$h$ if vacant, and otherwise at $p_{\mu(h)}$. These are precisely
+the seats not used by real applicants.
+
+Each dummy places its proposed seat last. Each real school ranks
+all real applicants as before, then all dummies, with its own dummy
+first among the dummies if it holds one. Each private seat puts its
+proposed occupant first. Break all unspecified orders arbitrarily
+but strictly. No dummy is violated in $\bar\mu$, since at every
+other seat its proposed holder has higher priority. No dummy can
+lose. The violated real applicants are exactly $\vio(\mu)$.
+
+Extend an acceptable correction using the same assignment convention
+for unmatched applicants and dummies, without changing the rankings.
+Private seats cannot block a real loser: even the applicant's own
+private seat is not strictly preferred. Hence this is a correction.
+Conversely, project any correcting bijection by replacing all private
+assignments to real applicants by $\nil$ and dropping the dummies.
+For a real applicant, the projected outcome is at least as good as
+the represented outcome. A real loser after projection was a loser
+before projection; a violation at a real school would have been a
+violation there too, since being occupied by a dummy is equivalent
+to vacancy for this comparison. The original improvement is preserved.
+Apply the normalization above if needed.
+\end{proof}
+
+\section{A sequence ending at the proposal}\label{chain}
+For now write $n$ for the common size and use only bijections.
+Let $b$ be the school-proposing deferred acceptance outcome.
+We order assignments by applicants' preferences, writing
+$\lambda\le\mu$ for coordinatewise weak preference for $\mu$.
+
+\begin{lemma}\label{base}
+If $b\not\le\mu$, then $b$ is a correction of $\mu$.
+\end{lemma}
+\begin{proof}
+School-proposing deferred acceptance is stable. Take a $d$ preferring
+$h=b(d)$ to $\mu(d)$. If $d$ outranks $\mu(h)$ at $h$ we are done.
+Otherwise the school must have been rejected by $\mu(h)$ before
+reaching $d$. Consider the first rejection of \emph{any} proposed
+pair $(i,\mu(i))$ during the run, processing offers one at a time.
+Applicant $i$ keeps a school $k\succ_i\mu(i)$. School $k$ has
+not previously passed its partner $\mu(k)$ by rejection, so
+$i\succ_k\mu(k)$. Thus $i$ is violated and its final school is at
+least as good as $k$. This is the first-rejection argument of
+\cite[Lemma~4.8]{thomas}.
+\end{proof}
+
+Assume henceforth $b\le\mu$. Use $\mu(d)$ as an upper cap on
+improvements for $d$ \emph{only while building the sequence}.
+At a current assignment $m$ define
+\[
+ \capp_m(h)=\{d:\ \mu(d)\suc_d h\succ_d m(d)\}.
+\]
+From every school $h$ with $m(h)\ne\mu(h)$ draw an arrow to $m(d)$
+where $d$ is the highest-priority member of $\capp_m(h)$. This set
+contains $\mu(h)$: that applicant is not yet at its final seat.
+The head is also an unfinished school. Pick any directed cycle.
+Give each school on it to its chosen claimant. This simultaneous
+move is called a rotation.
+
+\begin{lemma}\label{sweep}
+Starting at $m_0=b$, the process ends at $m_k=\mu$. Every rotation
+improves the participating applicants and lowers the priority of
+the holder at each participating school. The sum of the rotation
+lengths is at most $n(n-1)$.
+\end{lemma}
+\begin{proof}
+The cap is respected. At the start no capped claimant outranks
+the current holder by stability. At a changed school this invariant
+persists by the choice of its new holder, and at other schools it
+persists because the claim sets only shrink. Thus every change of
+holder lowers priority strictly. Each applicant changes seats at
+most $n-1$ times; if any school remains unfinished the arrows give
+another cycle.
+\end{proof}
+
+\section{The event graph}\label{graph}
+There is a vertex $r$ for each rotation $m_r\to m_{r+1}$,
+$0\le r<k$, and a distinct terminal $\term_i$ for each applicant
+$i$, representing $(i,\mu(i))$. Mark $\term_i$ if $i\in\vio(\mu)$.
+For every $h\succ_d b(d)$ define the \emph{hit}
+\[
+ \hit(d,h)=
+ \begin{cases}
+  \term_d & h\succ_d\mu(d),\\
+  r & m_{r+1}(d)\suc_d h\succ_d m_r(d).
+ \end{cases}
+\]
+The rotation in the second case is unique. All references to hits
+below skip undefined entries. The following dense description
+simplifies the proof; Section~\ref{fast} gives the actual construction.
+
+\begin{enumerate}
+\item From $r$ link to every earlier rotation of any of its
+participants. From $\term_i$ link to every rotation of $i$.
+\item For every school $h$ changing at $r$, link $r$ to $\hit(d,h)$
+for every $d\succ_h m_{r+1}(h)$.
+\item From $\term_i$ link to every $\hit(d,\mu(i))$.
+\end{enumerate}
+
+Call $W$ closed if all out-neighbors of its vertices belong to $W$.
+Execute just the rotations of $W$ in chronological order, obtaining
+$\lambda=\lambda_W$. This always gives a bijection: all earlier
+changes of each participant were executed, so the required old pairs
+are present. In fact earlier changes of any participating school were
+also executed, since consecutive changes there share an applicant.
+In particular $b\le\lambda\le\mu$ and the holder of each school in
+$\lambda$ has at least the priority of its holder in $\mu$.
+
+\begin{lemma}[Cut rules]\label{cut}
+For a closed $W$ the following hold.
+\begin{enumerate}
+\item If all successors along single edges from $\term_i$ are in $W$
+(in particular, if $\term_i\in W$), then $\lambda(i)=\mu(i)$.
+\item A hit $\hit(d,h)$ is defined and outside $W$ if and only if
+$\term_d\notin W$ and $h\succ_d\lambda(d)$. Call this a live claim.
+\item If $d\in\vio(\lambda)$ then $\term_d\in W$ and $d\in\vio(\mu)$.
+\item Under the hypothesis of part 1, every applicant preferring
+$\mu(i)$ to its seat in $\lambda$ has its terminal in $W$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first rule follows from the history links. For the second, the
+executed changes of $d$ form a prefix. A threshold below or at the
+cap remains unmet precisely when its hit is still outside the cut.
+Above the cap the hit is the terminal itself.
+For the third, let $h$ witness the violation. Its current holder
+cannot be unchanged from $b$, by stability and $b\le\lambda$.
+The last executed rotation changing $h$ links to $\hit(d,h)$.
+Closure and part 2 force $\term_d\in W$. Now $d$ already has its
+final seat and the priority at $h$ can only drop by the end.
+Finally part 4 follows from the terminal's hit links and part 2.
+\end{proof}
+
+\section{Why a marked cycle is exact}\label{criterion}
+\begin{theorem}\label{equiv}
+A correction of $\mu$ exists if and only if a marked terminal lies
+on a directed cycle of the event graph.
+\end{theorem}
+
+\subsection{A correction forces a cycle}
+Suppose $\nu$ satisfies~\eqref{conditions} but there is no marked
+cycle. Among the marked applicants improved by $\nu$, choose $i$
+whose terminal reaches none of those terminals by a positive-length
+path. Such a choice exists by finiteness and the assumed absence
+of return paths. Let $W$ be all vertices reached by positive-length
+paths from $\term_i$. This set is closed, excludes $\term_i$, and
+contains every out-neighbor of $\term_i$. Use $\lambda=\lambda_W$.
+
+Let $J=\{d: \nu(d)\succ_d\lambda(d)\}$. We have $i\in J$ by
+Lemma~\ref{cut}. No $d\in J$ is violated at $\lambda$: otherwise
+$\term_d\in W$ would be marked and $\lambda(d)=\mu(d)$, contrary
+to the choice of $i$. Therefore, if $d\in J$ takes $h=\nu(d)$,
+the old holder $j=\lambda(h)$ outranks $d$ at $h$. If $j$ did not
+gain relative to $\lambda$, it would strictly lose at $\nu$ relative
+to $\lambda$, hence relative to $\mu$, and would be violated at $h$.
+This contradicts~\eqref{conditions}. Thus $d\mapsto\lambda(\nu(d))$
+is an injection from $J$ into itself and hence a permutation.
+
+Put $K=\{d\in J: \term_d\in W\}$. The seats in $\lambda$ of all
+applicants in $K\cup\{i\}$ must consequently go to members of $J$
+in $\nu$. By parts 1 and 4 of Lemma~\ref{cut}, their new holders
+must in fact belong to $K$. These are $|K|+1$ distinct seats,
+a contradiction.
+
+\subsection{Constructing a correction from a component}
+Conversely, take the strong component $\scc$ of a marked terminal
+$\term_a$ with a positive-length return path. Let $W$ contain all
+vertices reachable from $\scc$ but not in $\scc$. Both $W$ and
+$W\cup\scc$ are closed. Again put $\lambda=\lambda_W$.
+
+The \emph{pool} consists of all applicants having a rotation or
+terminal in $\scc$. Index the seats of the pool by their holders
+$i$ in $\lambda$. An applicant is \emph{active} if
+$\lambda(i)\ne\mu(i)$, and stationary otherwise. No member of
+the pool has its terminal in $W$. For an active member $i$, let
+$r_i$ be its first unexecuted rotation. Then $r_i\in\scc$:
+it either is the occurrence placing $i$ in the pool or is reached
+from that occurrence by a history link and is not in $W$.
+Moreover $\lambda(i)=m_{r_i}(i)$. A stationary member has
+$\term_i\in\scc$ and all its rotations in $W$.
+
+We draw one arrow $i\to d$ in the pool for each seat $h=\lambda(i)$.
+The meaning is that $d$ wants $h$ and will get it if the arrow
+is on the selected cycle. Two rules determine the arrows.
+
+\paragraph{Active holder.}
+Put $r=r_i$ and $e=m_{r+1}(h)$. Take as $d$ the highest-priority
+live claimant at $h$. Applicant $e$ is live: the rotation improves
+$e$, whose assignment at the cut precedes or equals its assignment
+just before $r$. Also $e$ is active and in the pool, with $r_e\le r$.
+If $d\ne e$, then $r$ links to $\hit(d,h)$, which is outside $W$,
+so that hit belongs to $\scc$. In particular $d$ belongs to the pool.
+There are two possibilities:
+\begin{itemize}
+\item If $h\succ_d\mu(d)$, then $d$ outranks $e$ and hence also
+the final holder of $h$. Giving $h$ to $d$ improves a marked
+applicant. Call such an arrow a \emph{win}.
+\item Otherwise $d$ is active. Its hit must be \emph{earlier} than
+$r$: if not, it would have been a capped claimant beating $e$
+at step $r$. Therefore $r_d<r$.
+\end{itemize}
+Consequently on any nonwinning arrow from an active holder, the
+next holder is active and its index cannot increase. Equality
+requires the intended recipient $e$.
+
+\paragraph{Stationary holder.}
+Here $h=\mu(i)$. Every live claimant has a hit in $\scc$, by the
+terminal links. If there is an active claimant, give the arrow to
+the highest-priority active claimant. Otherwise follow a terminal
+link along a shortest path back to $\term_a$, using a shortest
+positive return if $i=a$. To see that this is possible, a first
+edge on that path in $\scc$ cannot be a history link, since all
+$i$'s rotations are in $W$. A rotation hit would come from an
+active claimant. Thus the edge leads to a terminal $\term_d$ of
+a stationary live claimant. Unless it goes straight to $\term_a$,
+the distance to $\term_a$ decreases, taking the return length as
+the distance at $\term_a$ itself.
+
+\begin{lemma}\label{win}
+Every directed cycle of these pool arrows has a win, that is, an
+arrow assigning a marked applicant a seat strictly above its cap.
+\end{lemma}
+\begin{proof}
+Suppose a cycle has no win. If entirely stationary it must reach
+$\term_a$ by the distance rule, and the incoming arrow is then a
+win. Otherwise it consists entirely of active members. The indices
+$r_i$ are constant, say $r$, and every arrow gives its seat to
+the recipient prescribed by $r$. Since $r$ is a single cycle,
+these holders are exactly its participants.
+
+But now $r$ has no outgoing edge into $\scc$. History links lead
+into $W$ by the first-unexecuted property. A hit link outside $W$
+would exhibit, at the corresponding seat, a live claimant of
+higher priority than the recipient just selected. This is impossible.
+The vertex $r$ must have a path within $\scc$ to its marked terminal,
+a contradiction.
+\end{proof}
+
+Take any pool cycle and reassign its seats along the arrows, leaving
+all other pairs as in $\lambda$. Call the result $\nu$. It weakly
+improves $\lambda$, and the win gives the first line of
+\eqref{conditions}. An applicant who loses relative to $\mu$ is
+active, has its terminal outside $W$, and was therefore unviolated
+in $\lambda$. At an unchanged school this remains so. At a changed
+school it still wants, it was a live active claimant. Both arrow
+rules give that seat to someone of at least its priority. No loser
+is violated. This proves the second line and Theorem~\ref{equiv}.
+
+\section{Implementation and cost}\label{fast}
+\paragraph{Generating the sequence.}
+Store the rankings and their inverses as arrays. Deferred acceptance
+takes at most $n^2$ offers. During the sweep, keep a cursor for each
+school in priority order. Skip entries not in its current capped
+claim set. A skipped entry never returns. To find cycles, start
+at an unfinished school and follow the arrows on a stack of distinct
+schools, keeping the position of every stacked school in an array.
+When the next school is already on the stack, execute and pop the
+corresponding suffix cycle. Recompute the arrow at the surviving
+top, if any. Every earlier stored arrow is still correct: its
+claimant is the holder of the next school on the surviving prefix,
+has not moved, and its competitors can only disappear. All schools
+on the prefix are still unfinished. When the stack empties, find
+the next unfinished start by a monotone scan, reusing the same
+start if necessary. Popped entries are charged to the sum of the
+rotation lengths, and each cursor advances at most $n$ times.
+Thus the sweep takes $O(n^2)$ time. Store the changes, not a full
+matching at every step.
+
+\paragraph{Sparse arcs.}
+Record hits by scanning the portion of each applicant's list
+traversed at each change, including the new seat but excluding the
+old one. Fill the entries above its cap with its terminal. Keep
+all terminal hit links. Keep only the last previous occurrence for
+each history link. For a school $h$ changing from $i$ to $j$ at
+$r$, keep the hit links just for
+\[
+                         i\suc_h d\succ_h j .
+\]
+These intervals are disjoint along each school's priority list.
+There are at most $n(n-1)+n$ history links, $n(n-1)$ links of
+this interval type and $n^2$ terminal hit links, counting duplicates.
+
+\begin{lemma}\label{sparse}
+The sparse and dense graphs have the same positive-length reachability.
+\end{lemma}
+\begin{proof}
+History links expand into paths along consecutive occurrences.
+Suppose $r$ has a dense comparison link for $d$ at $h$ that was
+not kept. Then $d$ outranks even the departing holder at $r$.
+Since its hit is defined, $d$ wanted $h$ at $b$; by stability
+the initial holder outranked $d$. Hence at some earlier change
+of $h$ the priority fell from at least $d$ to below $d$. The
+link to the very same hit was kept there. Follow history links
+back to that change, using the common applicant of successive
+changes of $h$, then take the retained link. All retained links
+are dense links, proving the other inclusion.
+\end{proof}
+
+\paragraph{Testing and extracting.}
+Compute strong components once, for example by the two depth-first
+searches of Kosaraju and Sharir~\cite{sharir}. A marked terminal
+qualifies in a component of size greater than one or if it has a
+self-loop. This costs linear time in the sparse graph. In particular
+there is no search per marked applicant. If a correction is needed,
+a single forward search from the chosen terminal identifies $W$.
+Replay the closed cut, and scan the rotations and terminal labels
+to form the pool. For distances in the stationary rule use one
+reverse breadth-first search. Although the proof used the dense
+graph, every first edge used by that rule inside the component is
+a terminal hit link, retained in the sparse graph. The same argument
+therefore works with sparse distances. One priority scan per pool
+seat and one functional-graph walk suffice for the exchange.
+
+The completion costs $O(N^2)$. For normalization keep a queue of
+vacancies and a priority cursor at each school. Demand by losers
+only shrinks. A claimant selected at a seat will never want it again
+after leaving it, so the cursor can advance past that entry too.
+There are at most $|A||H|$ such advances. This proves the upper
+bound in Theorem~\ref{main}, including the witness. If either side
+is empty, there is no violated applicant and the answer is immediate.
+
+\section{Sharpness and two examples}
+\paragraph{A probe lower bound.}
+Take $3k$ applicant--school pairs, indexed in three equal groups
+$D,B,F$, with the identity proposal. Applicants in $D$ rank every
+$B$ seat above their own, then their own above all remaining seats.
+Applicants in $B$ reciprocate with $D$ in the same way. Applicants
+in $F$ put their own seats first. Outside $B$ every school puts its
+owner first. Each $B$ school ranks all of $F$, then its owner,
+then all of $D$, then the rest. Orders within blocks are strict.
+The proposal is stable. Now, independently at each $B$ school,
+pair the $k$ positions of $F$ with the $k$ positions of $D$.
+Swapping just one pair in just one list makes its promoted applicant
+violated. A swap of seats with that school's owner improves both
+without any loser.
+
+The $k^2$ possible input modifications have disjoint sets of
+changed cells, even if inverse rankings are also provided. A correct
+deterministic algorithm must inspect a cell in each set on the
+unchanged instance. For randomized error at most $1/3$ on every
+input, couple the two runs using the same coins. For each modification
+the probability of probing its changed cells on the unchanged input
+is at least $1/3$, since otherwise the acceptance probabilities
+could not differ by $1/3$. Summing gives the same order in expected
+probes. Extra pairs ranking their own partners first allow padding.
+This completes the lower bound.
+
+\paragraph{Improvement at another seat.}
+In both examples the two sides are indexed from zero. Rows are
+best first. We use the balanced test directly.
+\[
+\begin{array}{c|cccc|cccc}
+ &\multicolumn{4}{c|}{\text{preferences}}&
+   \multicolumn{4}{c}{\text{priorities}}\\ \hline
+0&0&3&1&2&2&3&0&1\\
+1&1&0&2&3&0&2&3&1\\
+2&3&0&2&1&1&2&0&3\\
+3&0&2&1&3&0&3&2&1
+\end{array}
+\]
+For $\mu=(0,2,3,1)$ the only priority violation is that of applicant
+3 at school 0. Yet $(0,1,3,2)$ is a correction: applicants 1 and
+3 exchange their proposed seats and both gain. Applicant 3 has
+lower priority at school 2 than its proposed holder. The two
+terminal links $\term_3\to\term_1\to\term_3$ suffice to find the
+obstruction. In fact, no correction can give applicant 3 school 0.
+Applicant 0 would then lose its favorite and would have to obtain
+its second choice, school 3, where it has top priority. This would
+make applicant 2 lose its favorite while outranking applicant 3
+at school 0, its second choice.
+
+\paragraph{Why losers matter.}
+In the following market a Pareto exchange will not do.
+\[
+\begin{array}{c|ccccc|ccccc}
+ &\multicolumn{5}{c|}{\text{preferences}}&
+   \multicolumn{5}{c}{\text{priorities}}\\ \hline
+0&2&3&1&4&0&0&1&2&3&4\\
+1&1&2&4&3&0&2&1&4&3&0\\
+2&3&1&0&2&4&4&1&2&3&0\\
+3&0&1&4&2&3&1&4&2&3&0\\
+4&1&0&3&2&4&2&3&4&1&0
+\end{array}
+\]
+For $\mu=(0,2,3,4,1)$ only applicant 1 is violated. Its only
+better seat, school 1, is the favorite of holder 4, so a correction
+must have a loser. From $b=(0,3,1,4,2)$ the two successive rotations
+exchange the seats of applicants $4,1$ and then $2,4$. Denote the
+second rotation by $r$. The links
+$\term_1\to\term_0\to r\to\term_1$ give a marked cycle:
+applicant 0 wants school 2 above its cap, applicant 4 passes
+school 0 in the second rotation, and at school 1 the priority
+drops past applicant 1. The correction $(2,1,3,4,0)$ makes
+applicants 0 and 1 better off. Applicant 4 loses but wants only
+school 1 above its new seat and now has lower priority there.
+
+To see the extraction explicitly, write $s$ for the first rotation.
+The component containing $\term_1$ has vertices
+$\{\term_0,\term_1,\term_3,r\}$ and its strict successor set is
+$\{s\}$. The cut assignment is $(0,2,1,4,3)$. School 1, held at the
+cut by applicant 2, points to applicant 1. School 2 points to
+applicant 0, school 0 to applicant 4, and school 3 to applicant 2.
+The resulting cycle gives the stated correction. The fifth seat,
+school 4, stays with applicant 3.
+
+One can also see uniqueness directly. Once applicant 1 gets
+school 1, applicant 2 must keep school 3: otherwise it loses and
+has top priority at its second choice, school 1. Applicant 4 must
+therefore get school 0, since it outranks applicant 2 at school 3
+and already loses its first choice. Of the remaining applicants,
+3 must keep school 4: it cannot improve and outranks applicant 0
+there. Applicant 0 must take the last seat, school 2, since it
+cannot be left unmatched with a vacancy.
+
+\newpage
+\section{Verification and disclosure}
+The accompanying Lean development proves the mathematical recognition
+criterion from strict finite rankings and a feasible proposal.
+It includes the completion, normalization, proposal invariant,
+existence of the capped sequence, both directions of the marked-cycle
+test, and preservation of reachability by the sparse graph. The
+main statements are \texttt{School.recognition} and
+\texttt{Trace.sparse\_criterion} in the namespace \texttt{Neutral}.
+The latter holds for every sequence satisfying the local rules.
+The array implementation, running time and probe lower bound are
+paper arguments, not formal complexity results.
+
+A separate Python implementation returns an assignment as well as
+the decision when neutrality fails. We compared it to the two
+clauses of~\eqref{conditions} directly, enumerating all feasible
+alternatives, including unmatched outcomes. The checks include all
+$46{,}656$ complete three-pair preference and priority profiles
+against the identity proposal, and all rankings, outside-option
+positions and feasible proposals on markets of sizes $2$ by $3$
+and $3$ by $2$. In the second example above, exactly one of the
+$1{,}546$ feasible assignments is a correction. These finite checks
+supplement the proofs and test the witness returned by the code.
+
+This is an AI-assisted research preprint, not a peer-reviewed
+publication. AI assistance included proof development, formalization,
+code and drafting.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ct}
+L. Cai and C. Thomas.
+Representing all stable matchings by walking a maximal chain.
+arXiv:1910.04401, 2019.
+\bibitem{fz}
+Y. Faenza and X. Zhang.
+Legal assignments and fast EADAM with consent via classic theory
+of stable matchings.
+\emph{Operations Research} 70(3):1873--1890, 2022.
+\bibitem{gs}
+D. Gale and L. S. Shapley.
+College admissions and the stability of marriage.
+\emph{American Mathematical Monthly} 69(1):9--15, 1962.
+\bibitem{gi}
+D. Gusfield and R. W. Irving.
+\emph{The Stable Marriage Problem: Structure and Algorithms}.
+MIT Press, 1989.
+\bibitem{reny}
+P. J. Reny.
+Efficient matching in the school choice problem.
+\emph{American Economic Review} 112(6):2025--2043, 2022.
+\bibitem{sharir}
+M. Sharir.
+A strong-connectivity algorithm and its applications in data flow
+analysis.
+\emph{Computers \& Mathematics with Applications} 7(1):67--72, 1981.
+\bibitem{thomas}
+C. Thomas.
+Characterization of priority-neutral matching lattices.
+\emph{66th IEEE Symposium on Foundations of Computer Science},
+445--454, 2025. DOI: 10.1109/FOCS63196.2025.00024.
+Full version: arXiv:2404.02142v2, December 2025.
+\end{thebibliography}
+\end{document}

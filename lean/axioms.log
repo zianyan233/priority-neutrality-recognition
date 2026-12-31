@@ -1,0 +1,58 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checking Trace.lean
+'Neutral.Trace.hit_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Trace.lean: exit 0
+Checking Cut.lean
+'Neutral.Trace.live_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.hit_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.violation_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cut.lean: exit 0
+Checking Region.lean
+'Neutral.Trace.next_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+Region.lean: exit 0
+Checking Front.lean
+'Neutral.Trace.better_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+Front.lean: exit 0
+Checking Obstruction.lean
+'Neutral.Trace.correction_flagged' depends on axioms: [propext, Classical.choice, Quot.sound]
+Obstruction.lean: exit 0
+Checking Winners.lean
+'Neutral.Trace.choice_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.closed_win' depends on axioms: [propext, Classical.choice, Quot.sound]
+Winners.lean: exit 0
+Checking Criterion.lean
+'Neutral.Trace.protects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.flagged_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Criterion.lean: exit 0
+Checking Sparse.lean
+'Neutral.Trace.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Trace.sparse_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Sparse.lean: exit 0
+Checking Sweep.lean
+'Neutral.Market.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Market.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Market.trace_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Sweep.lean: exit 0
+Checking Proposals.lean
+'Neutral.Market.propose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Market.base_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.Market.early_no' depends on axioms: [Quot.sound]
+'Neutral.Market.recognition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Proposals.lean: exit 0
+Checking PartialMarket.lean
+'Neutral.School.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.ir_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PartialMarket.lean: exit 0
+Checking Completion.lean
+'Neutral.School.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.strict_fullU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.strict_fullP' depends on axioms: [propext, Classical.choice, Quot.sound]
+Completion.lean: exit 0
+Checking Reduction.lean
+'Neutral.School.project_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.lift_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Neutral.School.recognition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.lean: exit 0

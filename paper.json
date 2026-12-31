@@ -1,0 +1,22 @@
+{
+  "title": "Recognizing priority-neutral matchings in quadratic time",
+  "status": "preprint",
+  "date": "2026-12-31",
+  "version": "1.0.0",
+  "authors": ["Yuanhongde Wang"],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.36.0: 13 modules and 31 axiom reports. Formal mathematical recognition criterion including partial lists, normalizing corrections, proposal invariant, capped sweep, both implications and sparse reachability. The RAM implementation, running time and probe lower bound are proved on paper, not formalized. Separate Python checks are finite.",
+  "problemSources": [
+    {
+      "label": "Clayton Thomas, Characterization of Priority-Neutral Matching Lattices, IEEE FOCS 2025, pp. 445–454",
+      "url": "https://doi.org/10.1109/FOCS63196.2025.00024"
+    },
+    {
+      "label": "Full version, arXiv:2404.02142v2, Definition 2.4 and p. 34, footnote 24",
+      "url": "https://arxiv.org/pdf/2404.02142v2#page=36"
+    }
+  ],
+  "scope": "Given strict one-to-one school choice lists and a feasible matching, decide priority neutrality and return a priority-correcting assignment on failure in O(N²) time and space for N total participants. Partial lists and unequal sides are allowed. A matching quadratic probe lower bound holds on explicit ranking arrays."
+}
